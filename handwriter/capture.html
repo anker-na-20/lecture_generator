@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handwriter</title>
+  <link rel="stylesheet" href="/capture.css">
+  <script src="/capture.js" defer></script>
+</head>
+<body>
+  <header><div class="shell mast"><h1>Handwriter</h1><nav><a href="#capture">Образцы</a><a href="#preview">Генерация</a></nav></div></header>
+  <main class="shell">
+    <section class="generation-mode" aria-label="Режим генерации">
+      <label>Режим генерации
+        <select id="engine">
+          <option value="vector">Ваш почерк по алфавиту</option>
+          <option value="diffusion">Нейросеть</option>
+        </select>
+      </label>
+      <p id="engine-help" class="hint"></p>
+    </section>
+    <section class="profile-strip" aria-label="Профили">
+      <label>Профиль <select id="profile"><option value="">Выберите профиль</option></select></label>
+      <form id="create"><label>Новый профиль <input id="name" maxlength="48" placeholder="Имя профиля" required></label><button>Создать</button></form>
+      <div class="actions"><button id="export" disabled>Экспорт</button><button id="import">Импорт</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="capture">
+      <div class="section-head"><h2>Образцы почерка</h2><label>Режим <select id="mode"><option value="quick">Быстрый · 1 вариант</option><option value="full">Расширенный · 3 варианта</option><option value="pairs">Соединения букв · 3 варианта</option><option value="words">Целые слова · 2 варианта</option></select></label></div>
+      <p id="welcome">Создайте профиль, чтобы начать запись.</p>
+      <div id="capture-controls" hidden>
+        <div class="prompt">
+          <div><span id="token-caption">Напишите</span><strong id="token" aria-labelledby="token-caption"></strong></div>
+          <div class="coverage"><label for="progress" id="progress-label"></label><progress id="progress"></progress></div>
+        </div>
+        <canvas id="pad" width="640" height="280" aria-label="Поле для письма с направляющими"></canvas>
+        <p class="hint" id="capture-hint">Пишите от левого края, опираясь на тёмную линию. Верхняя пунктирная линия отмечает высоту прописных, нижняя пунктирная — строчных.</p>
+        <div class="actions pad-actions">
+          <button id="undo">Отменить штрих</button><button id="clear">Очистить</button>
+          <button id="save" class="primary">Сохранить образец</button><button id="skip">Следующий образец</button>
+        </div>
+        <div class="actions">
+          <label>Перейти к образцу <select id="tokens"></select></label>
+          <label>Свой символ, сочетание или слово <input id="custom" maxlength="15" size="10"></label>
+          <button id="add-custom">Открыть</button>
+          <label>Записанные варианты <select id="variants"></select></label><button id="rewrite">Перезаписать вариант</button>
+        </div>
+        <details>
+          <summary>Интервалы и наклон профиля</summary>
+          <form id="style" class="actions">
+            <label>Между буквами <input name="letter_gap" type="number" min="0" max="1" step="0.01" required></label>
+            <label>Между словами <input name="word_gap" type="number" min="0.1" max="3" step="0.01" required></label>
+            <label>Добавочный наклон <input name="slant" type="number" min="-0.5" max="0.5" step="0.01" required></label>
+            <button>Сохранить настройки</button>
+          </form>
+        </details>
+      </div>
+    </section>
+    <section id="preview">
+      <h2>Генерация рукописи</h2>
+      <form id="preview-form">
+        <label>Загрузить Markdown <input id="markdown-file" type="file" accept=".md,.markdown"></label>
+        <label>Текст или Markdown <textarea id="preview-text" maxlength="30000" rows="5" placeholder="# Тема лекции"></textarea></label>
+        <p class="hint"><code>*крупнее*</code>, <code>**мельче**</code>, <code># Заголовок</code>. Для обычной звёздочки введите <code>\*</code>.</p>
+        <fieldset id="variation">
+          <legend>Случайные отклонения</legend>
+          <div class="actions">
+            <label>Ширина букв и слов <input name="width_variation" type="range" min="0" max="100" value="0"></label>
+            <label>Высота букв <input name="height_variation" type="range" min="0" max="100" value="0"></label>
+            <label>Смещение строк <input name="line_variation" type="range" min="0" max="100" value="0"></label>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <label>Бумага <select name="paper"><option value="grid">В клетку</option><option value="dotted">В точку</option><option value="lined">В линейку</option><option value="blank">Без разметки</option></select></label>
+          <label>Размер, мм <input name="size" type="number" value="3.1" min="1" max="15" step="0.1" required></label>
+          <label>Интервал, мм <input name="leading" type="number" value="8" min="2" max="45" step="0.1" required></label>
+          <label>Поле, мм <input name="margin" type="number" value="18" min="2" max="90" step="0.5" required></label>
+          <label>Цвет бумаги <input name="paper_color" type="color" value="#ffffff"></label>
+          <label>Цвет разметки <input name="rule_color" type="color" value="#cdd9e9"></label>
+          <label>Цвет чернил <input name="color" type="color" value="#223b78"></label>
+          <label>Seed <input name="seed" type="number" value="0" step="1" required></label>
+          <button id="generate" class="primary">Сгенерировать PDF</button>
+          <button id="cancel-render" type="button" hidden>Отменить генерацию</button>
+        </div>
+      </form>
+      <p id="render-status" role="status"></p>
+      <p><a id="download-pdf" hidden>Скачать PDF</a></p>
+      <p id="missing" aria-live="polite"></p>
+      <div id="missing-actions" class="actions"></div>
+      <img id="preview-image" alt="Первая страница конспекта" hidden>
+    </section>
+  </main>
+</body>
+</html>

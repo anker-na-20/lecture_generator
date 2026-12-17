@@ -1,0 +1,12 @@
+{
+  "pages": 1,
+  "missing": {},
+  "missing_count": 0,
+  "profile": "diffusion-test",
+  "seed": 0,
+  "backend": "diffusion",
+  "style": "pretrained",
+  "source": "text.txt",
+  "preview": false,
+  "missing_codepoints": {}
+}

@@ -1,0 +1,16 @@
+[project]
+name = "handwriter"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+handwriter = "handwriter.cli:main"
+
+[build-system]
+requires = []
+build-backend = "build_backend"
+backend-path = ["."]
+
+[tool.uv]
+cache-dir = ".uv-cache"
